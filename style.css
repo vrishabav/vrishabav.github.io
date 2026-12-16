@@ -33,13 +33,13 @@
 * { box-sizing:border-box }
 body { margin:0; background:var(--paper); color:var(--text); font:17px/1.57 Lato,"Segoe UI",Arial,sans-serif }
 header,.home { width:calc(100% - 80px); max-width:1000px; margin-left:auto; margin-right:auto }
-header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 0; border-bottom:1px solid var(--line) }
-header nav { display:flex; flex:1; min-width:0; gap:0 27px; font-size:15px; font-weight:600 }
-header a { color:var(--muted); padding:10px 0 }
+header { display:grid; grid-template-columns:minmax(0,1fr) 44px; align-items:center; gap:8px; padding:9px 0; border-bottom:1px solid var(--line) }
+header nav { display:flex; align-items:center; flex-wrap:wrap; gap:0 27px; font-size:15px; font-weight:600 }
+header a { display:flex; align-items:center; min-height:44px; color:var(--muted) }
 header a:hover { color:var(--link) }
-#theme { white-space:normal; line-height:0; padding:12px; width:44px; height:44px; flex:none; border:0; background:transparent; color:var(--heading); cursor:pointer; margin-right:-10px }
+#theme { appearance:none; padding:12px; width:44px; height:44px; border:0; background:transparent; color:var(--heading); cursor:pointer; line-height:0; white-space:normal }
 #theme:hover { color:var(--link) }
-#theme svg { display:block; margin:0; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round }
+#theme svg { display:block; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round }
 #theme .sun, [data-theme="dark"] #theme .moon { display:none }
 [data-theme="dark"] #theme .sun { display:block }
 section { scroll-margin-top:28px }
@@ -87,7 +87,7 @@ main li::marker { color:var(--secondary) }
 @media (max-width:760px) {
  header,.home { width:calc(100% - 44px); max-width:590px }
  header { padding:4px 0 }
- header nav { font-size:14px; gap:0 clamp(9px,3.6vw,18px) }
+ header nav { font-size:14px; gap:0 clamp(9px,3vw,18px) }
  .home { margin:28px auto 64px; display:block }
  aside { margin-bottom:35px }
  .identity { display:grid; grid-template-columns:28% minmax(0,1fr); gap:18px; align-items:center }
