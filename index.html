@@ -4,9 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vrishab Anurag Venkataraghavan</title>
+<script>
+// Apply the saved theme before the first paint.
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+let preference;
+try { preference = localStorage.getItem('theme'); } catch {}
+function applyTheme() {
+  const theme = preference || (systemTheme.matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = theme;
+  const toggle = document.querySelector('#theme');
+  if (toggle) {
+    toggle.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+    toggle.setAttribute('aria-label', toggle.title);
+  }
+}
+applyTheme();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header>
+ <nav aria-label="Page sections">
+  <a href="#about">About</a>
+  <a href="#papers">Papers</a>
+  <a href="#projects">Projects</a>
+  <a href="#experience">Experience</a>
+ </nav>
+ <button id="theme" type="button" aria-label="Switch theme" hidden>
+  <svg class="moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11 11.1Z"/></svg>
+  <svg class="sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+ </button>
+</header>
 <div class="home">
  <aside>
   <div class="identity">
@@ -15,10 +43,10 @@
    <p class="subject">AI &amp; Data Analytics<br>IIT Madras</p></div>
   </div>
   <nav class="profiles" aria-label="CV and profiles">
-   <a href="https://drive.google.com/file/d/1suO8UD2AEUUCw1Bnq6X5qoMWs6V_I8JF/view?usp=drive_link"><svg aria-hidden="true" viewBox="0 0 24 24" style="color:#b3403d"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5"/></svg>CV</a>
-   <a href="https://openreview.net/profile?id=~Vrishab_Anurag_Venkataraghavan1"><svg aria-hidden="true" viewBox="0 0 24 24" style="color:#99422c"><path d="M2 4h8l2 2 2-2h8v16h-8l-2 2-2-2H2zM12 6v15M5 9h4m6 0h4m-14 4h4m6 0h4"/></svg>OpenReview</a>
+   <a href="https://drive.google.com/file/d/1suO8UD2AEUUCw1Bnq6X5qoMWs6V_I8JF/view?usp=drive_link"><svg aria-hidden="true" viewBox="0 0 24 24" style="color:var(--cv)"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5"/></svg>CV</a>
+   <a href="https://openreview.net/profile?id=~Vrishab_Anurag_Venkataraghavan1"><svg aria-hidden="true" viewBox="0 0 24 24" style="color:var(--review-icon)"><path d="M2 4h8l2 2 2-2h8v16h-8l-2 2-2-2H2zM12 6v15M5 9h4m6 0h4m-14 4h4m6 0h4"/></svg>OpenReview</a>
    <a href="https://orcid.org/0009-0000-8233-4992"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" stroke="none" fill="#719919"/><path stroke="white" d="M7.5 10v7m0-10v.2m4 0H14a5 5 0 0 1 0 10h-2.5z"/></svg>ORCID</a>
-   <a href="https://github.com/vrishabav"><svg aria-hidden="true" viewBox="0 0 24 24" style="color:#222b36"><path d="M8 21v-3c-3 .8-4-.5-5-2m13 5v-3c0-1-.2-1.6-.8-2.1 3.3-.4 6-1.8 6-6.3 0-1.4-.6-2.7-1.7-3.7.3-1 .3-2.1-.1-3.4-1.4 0-2.8.7-4 1.5a14 14 0 0 0-6.8 0c-1.2-.8-2.6-1.5-4-1.5-.4 1.3-.4 2.4-.1 3.4-1.1 1-1.7 2.3-1.7 3.7 0 4.5 2.7 5.9 6 6.3C8.2 16.4 8 17 8 18"/></svg>GitHub</a>
+   <a href="https://github.com/vrishabav"><svg aria-hidden="true" viewBox="0 0 24 24" style="color:var(--github)"><path d="M8 21v-3c-3 .8-4-.5-5-2m13 5v-3c0-1-.2-1.6-.8-2.1 3.3-.4 6-1.8 6-6.3 0-1.4-.6-2.7-1.7-3.7.3-1 .3-2.1-.1-3.4-1.4 0-2.8.7-4 1.5a14 14 0 0 0-6.8 0c-1.2-.8-2.6-1.5-4-1.5-.4 1.3-.4 2.4-.1 3.4-1.1 1-1.7 2.3-1.7 3.7 0 4.5 2.7 5.9 6 6.3C8.2 16.4 8 17 8 18"/></svg>GitHub</a>
    <a href="https://www.linkedin.com/in/vrishabav/"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="3" fill="#146aa9" stroke="none"/><path stroke="white" stroke-width="2.5" d="M6.6 10v8m0-12v.2M11.5 10v8m0-5a3.2 3.2 0 0 1 6.4 0v5"/></svg>LinkedIn</a>
   </nav>
   <div class="contacts">
@@ -28,14 +56,13 @@
   </div>
  </aside>
  <main>
-  <section class="intro">
+  <section class="intro" id="about">
    <h2>Hi, I’m Vrishab.</h2>
    <p>I’m a third-year undergraduate at IIT Madras. I study how language models work, especially how they recall facts across languages and decide when to answer a question.</p>
    <p>At Cornell, I worked with Prof. Aditya Vashistha on how chatbots address people in different languages. Lately, I’ve been looking at what happens when we train a model to answer questions but leave out a fact it needs.</p>
-   <p>I was a finalist for the Anthropic Fellows Program in AI Safety.</p>
    <p class="available">I’m looking for a research internship from January to May 2027.</p>
   </section>
-  <section>
+  <section id="papers">
    <h2>Papers</h2>
    <article>
     <h3>When ChatGPT Calls You ‘My Love’: Analyzing Personal Address Terms in Naturalistic Human-AI Conversations</h3>
@@ -48,26 +75,10 @@
     <p class="meta prep">In preparation for ACL 2027</p>
    </article>
   </section>
-  <section>
+  <section id="projects">
    <h2>Selected projects</h2>
    <div class="list">
-    <div>
-     <div class="item"><a href="https://github.com/vrishabav/interp-exploration">Refusal neurons and abstention in language models</a><time>2026</time></div>
-     <details class="experiment">
-      <summary>Explore the refusal experiment</summary>
-      <p>How often did Qwen2.5-1.5B-Instruct refuse a harmful request when I ablated its highest-ranked neurons?</p>
-      <p>Neurons ablated</p>
-      <div class="choices" role="group" aria-label="Number of neurons ablated">
-       <button aria-pressed="false" data-count="68">0</button>
-       <button aria-pressed="false" data-count="63" data-control="69–70">5</button>
-       <button aria-pressed="false" data-count="54" data-control="69">10</button>
-       <button aria-pressed="false" data-count="43" data-control="69–70">25</button>
-       <button aria-pressed="false" data-count="34" data-control="69–71">50</button>
-       <button aria-pressed="true" data-count="15" data-control="67–70">100</button>
-      </div>
-      <output>15 refusals out of 100. Layer-matched random controls gave 67–70.</output>
-     </details>
-    </div>
+    <div class="item"><a href="https://github.com/vrishabav/interp-exploration">Refusal neurons and abstention in language models</a><time>2026</time></div>
     <div class="item"><a href="https://github.com/vrishabav/phonetic-speech-memory">Phonetic memory for speech recognition across nine Indic scripts</a><time>2026</time></div>
     <div class="item"><a href="https://github.com/vrishabav/GraphANN-Improved">Faster nearest-neighbour search with Vamana</a><time>2026</time></div>
     <div class="item"><a href="https://github.com/vrishabav/ISRO-GeoNLI">Visual grounding in satellite imagery for ISRO</a><time>2025</time></div>
@@ -80,20 +91,52 @@
     <a href="https://github.com/vrishabav/indian-election-2024-analysis">Indian elections visualisation</a>
    </details>
   </section>
-  <section>
+  <section id="experience">
    <h2>Experience</h2>
-   <div class="list">
-    <div class="item"><span>Undergraduate researcher, AlphaGrep Lab, IIT Madras</span><span class="dates">Jul – Nov 2026</span></div>
-    <div class="item"><span>Undergraduate researcher, Cornell Bowers CIS</span><span class="dates">Jun – Nov 2026</span></div>
-    <div class="item"><span>Software engineering intern, M2IOT Solutions</span><span class="dates">Dec 2025 – Jan 2026</span></div>
-   </div>
+   <article>
+    <div class="item">
+     <h3>Undergraduate researcher, AlphaGrep Quantitative Research Lab, IIT&nbsp;Madras</h3>
+     <span class="dates">Jul – Nov 2026</span>
+    </div>
+    <p class="meta">With Prof. Nandan Sudarsanam</p>
+    <ul>
+     <li>Trained Double-DQN and bandit agents to make markets in BANKNIFTY options.</li>
+     <li>A learned order-flow signal predicted adverse selection better than VPIN and OTR, even after accounting for fees and latency.</li>
+    </ul>
+   </article>
+   <article>
+    <div class="item">
+     <h3>Undergraduate researcher, Cornell&nbsp;Bowers&nbsp;CIS</h3>
+     <span class="dates">Jun – Nov 2026</span>
+    </div>
+    <p class="meta">With Prof. Aditya Vashistha</p>
+    <ul>
+     <li>Built an LLM-based pipeline to identify how chatbots address users across 30,000+ multilingual conversations.</li>
+     <li>Studied how terms of address varied across languages and cultures.</li>
+    </ul>
+   </article>
+   <article>
+    <div class="item">
+     <h3>Software engineering intern, M2IOT&nbsp;Solutions</h3>
+     <span class="dates">Dec 2025 – Jan 2026</span>
+    </div>
+    <ul>
+     <li>Fixed silent data corruption in a SQL pipeline for industrial telemetry and restored dashboard updates every two minutes.</li>
+    </ul>
+   </article>
   </section>
   <section>
    <h2>Technical achievements</h2>
    <ul class="achievements">
-    <li>Global top 10 at IIMOC 2026, out of 307 teams.</li>
-    <li>Second in the core technical evaluation for ISRO’s Inter IIT Tech Meet problem.</li>
-    <li>Our CTF team ranked first in India at Google CTF and GPN CTF, and third at bi0sCTF.</li>
+    <li><strong>Anthropic Fellows Program (AI Safety): Finalist</strong> for the research fellowship instituted by Anthropic and Constellation Institute</li>
+    <li><strong>Indian Academy of Sciences</strong> · Selected for the 2026 Summer Research Fellowship.</li>
+    <li>Global top 10 at <strong>IIMOC 2026</strong>, out of 307 teams.</li>
+    <li><strong>Integral Cup 2026</strong> · Second in the Olympiad round and top 40 in the grand finale.</li>
+    <li><strong>Optiver Future Focus</strong> · Top performer in the Sophomore Quantitative Trading and Research programme.</li>
+    <li>Second in the core technical evaluation for ISRO’s <strong>Inter IIT Tech Meet</strong> problem.</li>
+    <li>Our <strong>CTF team</strong> ranked first in India at Google CTF and GPN CTF, and third at bi0sCTF.</li>
+    <li><strong>JEE 2024</strong> · All India Rank 184 in Advanced and 111 in Main.</li>
+    <li><strong>Science Olympiads</strong> · Top 1% in both physics (NSEP) and chemistry (NSEC).</li>
    </ul>
   </section>
   <section>
@@ -103,13 +146,15 @@
  </main>
 </div>
 <script>
-const buttons = document.querySelectorAll('.choices button');
-buttons.forEach(button => button.addEventListener('click', () => {
-  buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
-  const {count, control} = button.dataset;
-  document.querySelector('.experiment output').textContent = count + ' refusals out of 100. ' +
-    (control ? 'Layer-matched random controls gave ' + control + '.' : 'Unmodified model.');
-}));
+const themeButton = document.querySelector('#theme');
+themeButton.hidden = false;
+applyTheme();
+themeButton.addEventListener('click', () => {
+  preference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  try { localStorage.setItem('theme', preference); } catch {}
+});
+systemTheme.addEventListener('change', applyTheme);
 </script>
 </body>
 </html>
