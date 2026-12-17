@@ -441,31 +441,6 @@ main li::marker { color: var(--secondary); }
 #experience h3 { text-wrap: balance; }
 .achievements strong { color: var(--heading); }
 
-.foot-status {
-  margin-top: 20px;
-  padding: 10px 4px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  font: 12px/1.4 var(--font-mono);
-  color: var(--secondary);
-}
-.foot-status button {
-  appearance: none;
-  border: 0;
-  background: none;
-  padding: 0;
-  font: inherit;
-  color: var(--muted);
-  cursor: pointer;
-  text-decoration: underline;
-  text-decoration-style: dotted;
-  text-underline-offset: 3px;
-}
-.foot-status button:hover { color: var(--available); text-decoration-style: solid; }
-
 dialog#cmd {
   padding: 0;
   border: 1px solid var(--line-strong);

@@ -271,11 +271,7 @@ function wireDynamicControls() {
 async function loadAllContent() {
   // Always wire fallback controls first so file:// previews stay 100% interactive.
   wireDynamicControls();
-  if (location.protocol === 'file:') {
-    const hint = document.getElementById('footHint');
-    if (hint) hint.textContent = 'press / to jump · local file:// view (run python3 -m http.server to test content/*.md edits)';
-    return;
-  }
+  if (location.protocol === 'file:') return;
   const files = ['contact', 'about', 'papers', 'projects', 'experience', 'achievements', 'misc'];
   try {
     const texts = await Promise.all(files.map(async name => {
@@ -359,10 +355,6 @@ window.addEventListener('keydown', e => {
 (() => {
   const canvas = document.getElementById('gridCanvas');
   const ctx = canvas.getContext('2d');
-  const toggleBtn = document.getElementById('gridToggle');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let interactive = !reduced;
-  toggleBtn.textContent = interactive ? 'interactive' : 'static';
 
   const STEP = 28;
   let w = 0, h = 0, dpr = 1;
@@ -400,33 +392,31 @@ window.addEventListener('keydown', e => {
     for (let gy = offsetY; gy < h; gy += STEP) {
       for (let gx = offsetX; gx < w; gx += STEP) {
         let dx = 0, dy = 0, r = 1.15, color = base, tickAngle = null, tickLen = 0;
-        if (interactive) {
-          const vx = gx - mx, vy = gy - my;
-          const dist = Math.hypot(vx, vy);
-          if (dist < 145 && dist > 1) {
-            const f = 1 - dist / 145;
-            const ease = f * f;
-            dx += (vx / dist) * ease * 5.5;
-            dy += (vy / dist) * ease * 5.5;
-            r += ease * 0.9;
-            if (ease > 0.16) {
-              color = active;
-              tickAngle = Math.atan2(vy, vx);
-              tickLen = ease * 6.5;
-            }
+        const vx = gx - mx, vy = gy - my;
+        const dist = Math.hypot(vx, vy);
+        if (dist < 145 && dist > 1) {
+          const f = 1 - dist / 145;
+          const ease = f * f;
+          dx += (vx / dist) * ease * 5.5;
+          dy += (vy / dist) * ease * 5.5;
+          r += ease * 0.9;
+          if (ease > 0.16) {
+            color = active;
+            tickAngle = Math.atan2(vy, vx);
+            tickLen = ease * 6.5;
           }
-          for (const rp of ripples) {
-            const age = (now - rp.t0) / 1000;
-            const rdx = gx - rp.x, rdy = gy - rp.y;
-            const rd = Math.hypot(rdx, rdy);
-            const band = Math.abs(rd - age * 360);
-            if (band < 46 && rd > 1) {
-              const amp = (1 - band / 46) * Math.max(0, 1 - age / 1.4);
-              dx += (rdx / rd) * amp * 8;
-              dy += (rdy / rd) * amp * 8;
-              r += amp * 1.4;
-              if (amp > 0.25) color = ripple;
-            }
+        }
+        for (const rp of ripples) {
+          const age = (now - rp.t0) / 1000;
+          const rdx = gx - rp.x, rdy = gy - rp.y;
+          const rd = Math.hypot(rdx, rdy);
+          const band = Math.abs(rd - age * 360);
+          if (band < 46 && rd > 1) {
+            const amp = (1 - band / 46) * Math.max(0, 1 - age / 1.4);
+            dx += (rdx / rd) * amp * 8;
+            dy += (rdy / rd) * amp * 8;
+            r += amp * 1.4;
+            if (amp > 0.25) color = ripple;
           }
         }
         const px = gx + dx, py = gy + dy;
@@ -450,13 +440,12 @@ window.addEventListener('keydown', e => {
   let rafId = null;
   function animate(now) {
     draw(now);
-    if (interactive && (ripples.length > 0 || mx > -999)) rafId = requestAnimationFrame(animate);
+    if (ripples.length > 0 || mx > -999) rafId = requestAnimationFrame(animate);
     else rafId = null;
   }
   function kick() { if (!rafId) rafId = requestAnimationFrame(animate); }
 
   window.addEventListener('pointermove', e => {
-    if (!interactive) return;
     mx = e.clientX; my = e.clientY;
     kick();
   }, { passive: true });
@@ -465,16 +454,9 @@ window.addEventListener('keydown', e => {
     draw(performance.now());
   });
   document.addEventListener('click', e => {
-    if (!interactive) return;
     if (e.target.closest('.pane, header, dialog, a, button')) return;
     ripples.push({ x: e.clientX, y: e.clientY, t0: performance.now() });
     kick();
-  });
-  toggleBtn.addEventListener('click', () => {
-    interactive = !interactive;
-    toggleBtn.textContent = interactive ? 'interactive' : 'static';
-    if (!interactive) { mx = -9999; my = -9999; ripples.length = 0; }
-    draw(performance.now());
   });
   new MutationObserver(() => draw(performance.now())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   window.addEventListener('resize', resize);
