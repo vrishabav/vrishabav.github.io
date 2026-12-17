@@ -3,6 +3,9 @@
 !/.gitignore
 !/index.html
 !/style.css
+!/app.js
 !/profile.jpg
 !/README.md
 !/LICENSE
+!/content/
+!/content/*.md

@@ -1,0 +1,9 @@
+- **Anthropic Fellows Program (AI Safety): Finalist** for the research fellowship instituted by Anthropic and Constellation Institute
+- **IAS Summer Research Fellowship 2026:** Selected for the Indian Academy of Sciences research program (declined for Cornell)
+- **IIMOC 2026:** Global Top 10 among 307 teams in heuristic algorithm optimization challenge; achieved 99.36% of the highest
+- **Integral Cup 2026:** Secured 2nd Place in the Olympiad round, among the Top 40 in the Grand Finale of an advanced math competition selected from 2,300+ national candidates
+- **Optiver Future Focus:** Top performer in Optiver’s Sophomore Quantitative Trading and Research program
+- **Inter IIT Tech 2025:** 2nd across all IITs in Core Technical Evaluation (Innovation, Performance, Documentation) for ISRO AI PS
+- **Global CTFs:** India Rank 1, Google CTF (Global Top-50 Team) & GPN (Global Top-25); India Rank 3, bi0sCTF (Global Top-40)
+- **JEE Advanced 2024:** All India Rank 184; **JEE Mains 2024:** All India Rank 111 (99.997 Percentile among 1.4M candidates)
+- **Olympiads:** Top 1% (among 44,000+ candidates) in NSEP (Physics) & NSEC (Chemistry) National Olympiads
