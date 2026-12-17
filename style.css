@@ -527,7 +527,8 @@ dialog#cmd::backdrop { background: rgba(20, 18, 15, 0.34); backdrop-filter: blur
 @media (max-width: 360px) {
   .header-inner, .home { width: calc(100% - 20px); }
   header nav { font-size: 10.5px; gap: 0 7px; }
-  aside { grid-template-columns: 96px minmax(0, 1fr); gap: 10px; }
+  aside { grid-template-columns: 88px minmax(0, 1fr); gap: 10px; }
+  .contacts { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
