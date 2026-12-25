@@ -1,6 +1,6 @@
-### [When ChatGPT Calls You ‘My Love’: Analyzing Personal Address Terms in Naturalistic Human-AI Conversations](https://A2ztKU.s.gy/iwtJ6f)
+### [When ChatGPT Calls You ‘My Love’: Analyzing Personal Address Terms in Naturalistic Human-AI Conversations](https://arxiv.org/pdf/2612.31799)
 G. Nayak, **V. A. Venkataraghavan**, K. Mitra, K. Garimella, A. Vashistha
-status: Under review at ACM FAccT 2027
+status: Under review at ACM FAccT 2027, pre-print out on Arxiv
 
 ```bibtex
 @misc{nayak2027chatgpt,
@@ -12,4 +12,4 @@ status: Under review at ACM FAccT 2027
 
 ### Cross-Lingual Factual Recall Probing in Recurrent Language Models
 A. Sakour, **V. A. Venkataraghavan**, Y. K. Lim
-prep: In preparation for ACL 2027
+prep: In preparation for ACL 2027, pre-print releasing on Arxiv shortly
