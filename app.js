@@ -42,10 +42,12 @@ function esc(s) {
 
 function inlineMd(text) {
   let out = esc(text);
+  out = out.replace(/\\([*_`\\])/g, (_, ch) => `\u0000${ch.charCodeAt(0)}\u0000`);
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
   out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+  out = out.replace(/\u0000(\d+)\u0000/g, (_, code) => String.fromCharCode(Number(code)));
   return out;
 }
 
@@ -142,8 +144,10 @@ function renderPapers(md) {
       else if (!authors) authors = l;
     }
     const bibId = `bib-${idx}`;
+    const linkIcon = '<svg class="paper-link-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+    const titleHtml = inlineMd(title).replace(/<\/a>/, `${linkIcon}</a>`);
     return `<article>
-      <h3>${inlineMd(title)}</h3>
+      <h3>${titleHtml}</h3>
       ${authors ? `<p class="authors">${inlineMd(authors)}</p>` : ''}
       <div class="paper-foot">
         ${statusText ? `<span class="meta ${statusClass}">${inlineMd(statusText)}</span>` : ''}

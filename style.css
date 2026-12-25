@@ -347,12 +347,28 @@ a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visibl
 }
 
 #papers article + article { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+#papers h3 a { color: var(--heading); text-decoration: none; }
+#papers h3 a:hover { color: var(--heading); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.paper-link-icon {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-left: 6px;
+  vertical-align: -1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--secondary);
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+#papers h3 a:hover .paper-link-icon { color: var(--link); transform: translate(1px, -1px); }
 .authors { font-size: 14.5px; color: var(--muted); margin-top: 5px; }
 .authors strong { font-weight: 700; color: var(--me); }
 .paper-foot { margin-top: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; }
 .meta { font-size: 14.5px; color: var(--muted); }
-.status { color: var(--review); font-weight: 500; }
-.prep { color: var(--prep); font-weight: 500; }
+.status, .prep { color: var(--review); font-weight: 500; }
 .accepted { color: var(--available); font-weight: 600; }
 .cite-toggle {
   appearance: none;
@@ -471,12 +487,12 @@ dialog#cmd::backdrop { background: rgba(20, 18, 15, 0.34); backdrop-filter: blur
   aside {
     margin-bottom: 20px;
     display: grid;
-    grid-template-columns: 110px minmax(0, 1fr);
+    grid-template-columns: 118px minmax(0, 1fr);
     gap: 12px;
     align-items: start;
   }
   aside .pane + .pane { margin-top: 0; }
-  aside .portrait-pane .pane-bar { padding: 7px 10px; font-size: 11px; }
+  aside .portrait-pane .pane-bar { padding: 7px 10px; }
   .pane-body { padding: 15px 16px; }
   aside .pane-body { padding: 13px 13px; }
   aside h1 { font-size: 18px; }

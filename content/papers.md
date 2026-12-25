@@ -10,6 +10,6 @@ status: Under review at ACM FAccT 2027, pre-print out on Arxiv
 }
 ```
 
-### Cross-Lingual Factual Recall Probing in Recurrent Language Models
+### Do RWKV Models Pivot Through English? A Calibrated and Causal Study
 **V. A. Venkataraghavan**\*, A. Sakour\*, Y. K. Lim
 prep: In preparation for ACL 2027, pre-print releasing on Arxiv shortly
