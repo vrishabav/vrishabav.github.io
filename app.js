@@ -33,19 +33,7 @@ window.addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
 // ---------------------------------------------------------------------------
-// 3. Collapsible panes
-// ---------------------------------------------------------------------------
-document.querySelectorAll('[data-collapse]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const pane = btn.closest('.pane');
-    const collapsed = pane.classList.toggle('collapsed');
-    btn.textContent = collapsed ? '+' : '−';
-    btn.setAttribute('aria-expanded', String(!collapsed));
-  });
-});
-
-// ---------------------------------------------------------------------------
-// 4. Lightweight, safe Markdown loader for content/*.md (live on HTTP/HTTPS,
+// 3. Lightweight, safe Markdown loader for content/*.md (live on HTTP/HTTPS,
 //    graceful static fallback if opened directly via file://)
 // ---------------------------------------------------------------------------
 function esc(s) {
@@ -63,6 +51,8 @@ function inlineMd(text) {
 
 const ICONS = {
   cv: '<svg aria-hidden="true" viewBox="0 0 24 24" style="color:var(--cv)"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5"/></svg>',
+  'google scholar': '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#4285f4" stroke="none" d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3Z"/><path fill="#3367d6" stroke="none" d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82Z"/></svg>',
+  scholar: '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#4285f4" stroke="none" d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3Z"/><path fill="#3367d6" stroke="none" d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82Z"/></svg>',
   openreview: '<svg aria-hidden="true" viewBox="0 0 24 24" style="color:var(--review-icon)"><path d="M2 4h8l2 2 2-2h8v16h-8l-2 2-2-2H2zM12 6v15M5 9h4m6 0h4m-14 4h4m6 0h4"/></svg>',
   orcid: '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" stroke="none" fill="#719919"/><path stroke="white" d="M7.5 10v7m0-10v.2m4 0H14a5 5 0 0 1 0 10h-2.5z"/></svg>',
   github: '<svg aria-hidden="true" viewBox="0 0 24 24" style="color:var(--github)"><path d="M8 21v-3c-3 .8-4-.5-5-2m13 5v-3c0-1-.2-1.6-.8-2.1 3.3-.4 6-1.8 6-6.3 0-1.4-.6-2.7-1.7-3.7.3-1 .3-2.1-.1-3.4-1.4 0-2.8.7-4 1.5a14 14 0 0 0-6.8 0c-1.2-.8-2.6-1.5-4-1.5-.4 1.3-.4 2.4-.1 3.4-1.1 1-1.7 2.3-1.7 3.7 0 4.5 2.7 5.9 6 6.3C8.2 16.4 8 17 8 18"/></svg>',
@@ -98,7 +88,6 @@ function renderContact(md) {
     }
   }
 
-  if (tag) document.getElementById('contactTag').textContent = tag;
   const cv = profiles.find(p => p.label.toLowerCase() === 'cv');
   if (cv) siteMeta.cvUrl = cv.url;
   if (emails[0]) siteMeta.preferredEmail = emails[0].addr;
@@ -113,9 +102,9 @@ function renderContact(md) {
   const emailHtml = emails.map((e, i) => {
     if (i === 0) {
       return `<div class="contact-row">
-        <a href="mailto:${esc(e.addr)}">${esc(e.addr)}</a>
+        <a href="mailto:${esc(e.addr)}">${esc(e.addr)}</a>${e.note ? `<small>${esc(e.note)}</small>` : ''}
         <button class="copy-btn" type="button" data-copy="${esc(e.addr)}" aria-label="Copy preferred email" title="Copy email">${ICONS.copy}</button>
-      </div>${e.note ? `<div style="margin-top:-3px;margin-bottom:2px"><small>${esc(e.note)}</small></div>` : ''}`;
+      </div>`;
     }
     return `<div><a href="mailto:${esc(e.addr)}">${esc(e.addr)}</a>${e.note ? ` <small>${esc(e.note)}</small>` : ''}</div>`;
   }).join('');

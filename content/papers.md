@@ -11,5 +11,5 @@ status: Under review at ACM FAccT 2027, pre-print out on Arxiv
 ```
 
 ### Cross-Lingual Factual Recall Probing in Recurrent Language Models
-A. Sakour, **V. A. Venkataraghavan**, Y. K. Lim
+**V. A. Venkataraghavan**\*, A. Sakour\*, Y. K. Lim
 prep: In preparation for ACL 2027, pre-print releasing on Arxiv shortly
