@@ -1,4 +1,4 @@
-### [When ChatGPT Calls You ‘My Love’: Analyzing Personal Address Terms in Naturalistic Human-AI Conversations](https://arxiv.org/pdf/2612.31799)
+### [When ChatGPT Calls You ‘My Love’: Analyzing Personal Address Terms in Naturalistic Human-AI Conversations](https://arxiv.org/abs/2612.31799)
 G. Nayak, **V. A. Venkataraghavan**, K. Mitra, K. Garimella, A. Vashistha
 status: Under review at ACM FAccT 2027, pre-print out on Arxiv
 
@@ -10,6 +10,6 @@ status: Under review at ACM FAccT 2027, pre-print out on Arxiv
 }
 ```
 
-### Do RWKV Models Pivot Through English? A Calibrated and Causal Study
+### [Do RWKV Models Pivot Through English? A Calibrated and Causal Study](https://arxiv.org/abs/2612.43057)
 **V. A. Venkataraghavan**\*, A. Sakour\*, Y. K. Lim
-prep: In preparation for ACL 2027, pre-print releasing on Arxiv shortly
+prep: In preparation for ACL 2027, pre-print out on Arxiv
