@@ -13,24 +13,52 @@ themeButton.addEventListener('click', toggleTheme);
 systemTheme.addEventListener('change', applyTheme);
 
 // ---------------------------------------------------------------------------
-// 2. Scroll spy + reading progress hairline
+// 2. Scroll spy + reading progress hairline (rAF-throttled, cached offsets)
 // ---------------------------------------------------------------------------
 const bar = document.getElementById('progressBar');
 const navLinks = Array.from(document.querySelectorAll('header nav a'));
 const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-function onScroll() {
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  bar.style.width = max > 0 ? Math.min(100, (window.scrollY / max) * 100) + '%' : '0%';
-  let activeId = sections[0]?.id;
-  if (window.scrollY > 60) {
-    for (const s of sections) {
-      if (s.getBoundingClientRect().top <= 130) activeId = s.id;
+let maxScroll = 0;
+let sectionTops = [];
+let lastActiveId = null;
+let scrollRaf = 0;
+
+function measureLayout() {
+  maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const y = window.scrollY;
+  sectionTops = sections.map(s => ({ id: s.id, top: s.getBoundingClientRect().top + y }));
+  updateScroll();
+}
+
+function updateScroll() {
+  scrollRaf = 0;
+  const y = window.scrollY;
+  const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
+  bar.style.transform = `scaleX(${ratio})`;
+  let activeId = sectionTops[0]?.id;
+  if (y > 60) {
+    const threshold = y + 130;
+    for (const s of sectionTops) {
+      if (s.top <= threshold) activeId = s.id;
     }
   }
-  navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + activeId));
+  if (activeId !== lastActiveId) {
+    lastActiveId = activeId;
+    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + activeId));
+  }
 }
+
+function onScroll() {
+  if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScroll);
+}
+
 window.addEventListener('scroll', onScroll, { passive: true });
-onScroll();
+window.addEventListener('resize', measureLayout, { passive: true });
+window.addEventListener('load', measureLayout, { once: true });
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(measureLayout).observe(document.body);
+}
+measureLayout();
 
 // ---------------------------------------------------------------------------
 // 3. Lightweight, safe Markdown loader for content/*.md (live on HTTP/HTTPS,
@@ -66,6 +94,21 @@ const siteMeta = {
   cvUrl: 'https://drive.google.com/file/d/1suO8UD2AEUUCw1Bnq6X5qoMWs6V_I8JF/view?usp=drive_link',
   preferredEmail: 'vrishabav06@gmail.com',
 };
+
+const diffEl = document.createElement('div');
+
+function normHtml(s) {
+  return s.replace(/\s+data-(?:cube-)?wired="1"/g, '').replace(/>\s+</g, '><').trim();
+}
+
+function setHtmlIfChanged(id, html) {
+  const el = document.getElementById(id);
+  if (!el) return false;
+  diffEl.innerHTML = html;
+  if (normHtml(el.innerHTML) === normHtml(diffEl.innerHTML)) return false;
+  el.innerHTML = html;
+  return true;
+}
 
 function renderContact(md) {
   const lines = md.trim().split(/\r?\n/);
@@ -111,8 +154,10 @@ function renderContact(md) {
     return `<div><a href="mailto:${esc(e.addr)}">${esc(e.addr)}</a>${e.note ? ` <small>${esc(e.note)}</small>` : ''}</div>`;
   }).join('');
 
-  document.getElementById('contactBody').innerHTML =
-    `<h1>${nameHtml}</h1><p class="subject">${subjectHtml}</p><nav class="profiles" aria-label="CV and profiles">${profHtml}</nav><div class="contacts">${emailHtml}</div>`;
+  return setHtmlIfChanged(
+    'contactBody',
+    `<h1>${nameHtml}</h1><p class="subject">${subjectHtml}</p><nav class="profiles" aria-label="CV and profiles">${profHtml}</nav><div class="contacts">${emailHtml}</div>`
+  );
 }
 
 function renderAbout(md) {
@@ -123,7 +168,7 @@ function renderAbout(md) {
     if (b.startsWith('> ')) return `<p class="available">${inlineMd(b.replace(/^>\s?/gm, '').trim())}</p>`;
     return `<p>${inlineMd(b.replace(/\r?\n/g, ' '))}</p>`;
   }).join('');
-  document.getElementById('aboutBody').innerHTML = html;
+  return setHtmlIfChanged('aboutBody', html);
 }
 
 function renderPapers(md) {
@@ -159,7 +204,7 @@ function renderPapers(md) {
       </div>` : ''}
     </article>`;
   }).join('');
-  document.getElementById('papersBody').innerHTML = html;
+  return setHtmlIfChanged('papersBody', html);
 }
 
 function renderProjects(md) {
@@ -182,7 +227,7 @@ function renderProjects(md) {
     <summary>${esc(moreTitle)} (${more.length})</summary>
     <div class="other-links">${more.map(p => `<a href="${esc(p.url)}">${esc(p.title)}</a>`).join('')}</div>
   </details>` : '';
-  document.getElementById('projectsBody').innerHTML = primaryHtml + moreHtml;
+  return setHtmlIfChanged('projectsBody', primaryHtml + moreHtml);
 }
 
 function renderExperience(md) {
@@ -208,19 +253,22 @@ function renderExperience(md) {
       ${bullets.length ? `<ul>${bullets.map(b => `<li>${inlineMd(b)}</li>`).join('')}</ul>` : ''}
     </article>`;
   }).join('');
-  document.getElementById('experienceBody').innerHTML = html;
+  return setHtmlIfChanged('experienceBody', html);
 }
 
 function renderAchievements(md) {
   const items = md.trim().split(/\r?\n/).map(l => l.trim()).filter(l => l.startsWith('- ')).map(l => l.slice(2).trim());
-  document.getElementById('achievementsBody').innerHTML =
-    `<ul class="achievements">${items.map(i => `<li>${inlineMd(i)}</li>`).join('')}</ul>`;
+  return setHtmlIfChanged(
+    'achievementsBody',
+    `<ul class="achievements">${items.map(i => `<li>${inlineMd(i)}</li>`).join('')}</ul>`
+  );
 }
 
 function renderMisc(md) {
   const blocks = md.trim().split(/\r?\n\s*\r?\n/);
-  const html = blocks.map(b => `<p>${inlineMd(b.trim().replace(/\r?\n/g, ' '))}</p>`).join('');
-  document.getElementById('miscBody').innerHTML = html;
+  const html = blocks.map(b => `<p>${inlineMd(b.trim().replace(/\r?\n/g, ' '))}</p>`).join('')
+    .replace(/<a href="([^"]+)">([^<]*speedcubing[^<]*)<\/a>/i, '<a id="cubeTrigger" class="cube-trigger" href="$1">$2</a>');
+  return setHtmlIfChanged('miscBody', html);
 }
 
 function attachMiscCubeTrigger() {
@@ -273,15 +321,19 @@ async function loadAllContent() {
       return res.text();
     }));
     const [contact, about, papers, projects, experience, achievements, misc] = texts;
-    renderContact(contact);
-    renderAbout(about);
-    renderPapers(papers);
-    renderProjects(projects);
-    renderExperience(experience);
-    renderAchievements(achievements);
-    renderMisc(misc);
-    wireDynamicControls();
-    onScroll();
+    const changed = [
+      renderContact(contact),
+      renderAbout(about),
+      renderPapers(papers),
+      renderProjects(projects),
+      renderExperience(experience),
+      renderAchievements(achievements),
+      renderMisc(misc),
+    ].some(Boolean);
+    if (changed) {
+      wireDynamicControls();
+      measureLayout();
+    }
   } catch {
     // Keep the static HTML fallback if any fetch fails.
   }
@@ -343,16 +395,51 @@ window.addEventListener('keydown', e => {
 });
 
 // ---------------------------------------------------------------------------
-// 6. Interactive Engineering-Notebook Dot Lattice
+// 6. Interactive Engineering-Notebook Dot Lattice (offscreen base cache +
+//    on-demand rAF, 0% idle CPU/GPU)
 // ---------------------------------------------------------------------------
 (() => {
   const canvas = document.getElementById('gridCanvas');
   const ctx = canvas.getContext('2d');
+  const baseCanvas = document.createElement('canvas');
+  const baseCtx = baseCanvas.getContext('2d');
 
   const STEP = 28;
+  const CURSOR_R = 145;
+  const RIPPLE_SPEED = 360;
+  const RIPPLE_BAND = 46;
+  const RIPPLE_TTL = 1400;
+
   let w = 0, h = 0, dpr = 1;
+  let offsetX = 0, offsetY = 0, cols = 0, rows = 0;
   let mx = -9999, my = -9999;
   const ripples = [];
+  let colors = { base: '', active: '', ripple: '' };
+
+  function refreshColors() {
+    const s = getComputedStyle(document.documentElement);
+    colors = {
+      base: s.getPropertyValue('--grid-dot').trim(),
+      active: s.getPropertyValue('--grid-active').trim(),
+      ripple: s.getPropertyValue('--grid-ripple').trim(),
+    };
+  }
+
+  function rebuildBase() {
+    baseCanvas.width = canvas.width;
+    baseCanvas.height = canvas.height;
+    baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    baseCtx.clearRect(0, 0, w, h);
+    baseCtx.fillStyle = colors.base;
+    baseCtx.beginPath();
+    for (let gy = offsetY; gy < h; gy += STEP) {
+      for (let gx = offsetX; gx < w; gx += STEP) {
+        baseCtx.moveTo(gx + 1.15, gy);
+        baseCtx.arc(gx, gy, 1.15, 0, Math.PI * 2);
+      }
+    }
+    baseCtx.fill();
+  }
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -361,98 +448,151 @@ window.addEventListener('keydown', e => {
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    offsetX = (w % STEP) * 0.5;
+    offsetY = (h % STEP) * 0.5;
+    cols = Math.ceil((w - offsetX) / STEP);
+    rows = Math.ceil((h - offsetY) / STEP);
+    refreshColors();
+    rebuildBase();
     draw(performance.now());
   }
 
-  function getColors() {
-    const s = getComputedStyle(document.documentElement);
-    return {
-      base: s.getPropertyValue('--grid-dot').trim(),
-      active: s.getPropertyValue('--grid-active').trim(),
-      ripple: s.getPropertyValue('--grid-ripple').trim(),
-    };
+  function addBox(seen, minX, maxX, minY, maxY) {
+    const c0 = Math.max(0, Math.floor((minX - offsetX) / STEP));
+    const c1 = Math.min(cols - 1, Math.ceil((maxX - offsetX) / STEP));
+    const r0 = Math.max(0, Math.floor((minY - offsetY) / STEP));
+    const r1 = Math.min(rows - 1, Math.ceil((maxY - offsetY) / STEP));
+    for (let r = r0; r <= r1; r++) {
+      const rowBase = r * cols;
+      for (let c = c0; c <= c1; c++) seen.add(rowBase + c);
+    }
   }
 
   function draw(now) {
-    ctx.clearRect(0, 0, w, h);
-    const { base, active, ripple } = getColors();
     for (let i = ripples.length - 1; i >= 0; i--) {
-      if (now - ripples[i].t0 > 1400) ripples.splice(i, 1);
+      if (now - ripples[i].t0 > RIPPLE_TTL) ripples.splice(i, 1);
     }
-    const offsetX = (w % STEP) * 0.5;
-    const offsetY = (h % STEP) * 0.5;
 
-    for (let gy = offsetY; gy < h; gy += STEP) {
-      for (let gx = offsetX; gx < w; gx += STEP) {
-        let dx = 0, dy = 0, r = 1.15, color = base, tickAngle = null, tickLen = 0;
+    // Blit pre-rendered static dot lattice
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(baseCanvas, 0, 0);
+    ctx.restore();
+
+    const hasCursor = mx > -999;
+    if (!hasCursor && ripples.length === 0) return;
+
+    const seen = new Set();
+    if (hasCursor) {
+      addBox(seen, mx - CURSOR_R, mx + CURSOR_R, my - CURSOR_R, my + CURSOR_R);
+    }
+    const activeRipples = ripples.map(rp => {
+      const age = Math.max(0, (now - rp.t0) / 1000);
+      const front = age * RIPPLE_SPEED;
+      const outer = front + RIPPLE_BAND;
+      addBox(seen, rp.x - outer, rp.x + outer, rp.y - outer, rp.y + outer);
+      return { x: rp.x, y: rp.y, age, front };
+    });
+
+    const affected = [];
+    for (const key of seen) {
+      const rIdx = Math.floor(key / cols);
+      const cIdx = key - rIdx * cols;
+      const gx = offsetX + cIdx * STEP;
+      const gy = offsetY + rIdx * STEP;
+
+      let dx = 0, dy = 0, rad = 1.15, color = colors.base, tickAngle = null, tickLen = 0;
+      let touched = false;
+
+      if (hasCursor) {
         const vx = gx - mx, vy = gy - my;
         const dist = Math.hypot(vx, vy);
-        if (dist < 145 && dist > 1) {
-          const f = 1 - dist / 145;
+        if (dist < CURSOR_R && dist > 1) {
+          touched = true;
+          const f = 1 - dist / CURSOR_R;
           const ease = f * f;
           dx += (vx / dist) * ease * 5.5;
           dy += (vy / dist) * ease * 5.5;
-          r += ease * 0.9;
+          rad += ease * 0.9;
           if (ease > 0.16) {
-            color = active;
+            color = colors.active;
             tickAngle = Math.atan2(vy, vx);
             tickLen = ease * 6.5;
           }
         }
-        for (const rp of ripples) {
-          const age = (now - rp.t0) / 1000;
-          const rdx = gx - rp.x, rdy = gy - rp.y;
-          const rd = Math.hypot(rdx, rdy);
-          const band = Math.abs(rd - age * 360);
-          if (band < 46 && rd > 1) {
-            const amp = (1 - band / 46) * Math.max(0, 1 - age / 1.4);
-            dx += (rdx / rd) * amp * 8;
-            dy += (rdy / rd) * amp * 8;
-            r += amp * 1.4;
-            if (amp > 0.25) color = ripple;
-          }
+      }
+
+      for (const rp of activeRipples) {
+        const rdx = gx - rp.x, rdy = gy - rp.y;
+        const rd = Math.hypot(rdx, rdy);
+        const band = Math.abs(rd - rp.front);
+        if (band < RIPPLE_BAND && rd > 1) {
+          touched = true;
+          const amp = (1 - band / RIPPLE_BAND) * Math.max(0, 1 - rp.age / 1.4);
+          dx += (rdx / rd) * amp * 8;
+          dy += (rdy / rd) * amp * 8;
+          rad += amp * 1.4;
+          if (amp > 0.25) color = colors.ripple;
         }
-        const px = gx + dx, py = gy + dy;
-        if (tickLen > 1.2) {
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.moveTo(px - Math.cos(tickAngle) * tickLen * 0.4, py - Math.sin(tickAngle) * tickLen * 0.4);
-          ctx.lineTo(px + Math.cos(tickAngle) * tickLen * 0.6, py + Math.sin(tickAngle) * tickLen * 0.6);
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = color;
-          ctx.beginPath();
-          ctx.arc(px, py, r, 0, Math.PI * 2);
-          ctx.fill();
-        }
+      }
+
+      if (touched) affected.push({ gx, gy, px: gx + dx, py: gy + dy, rad, color, tickAngle, tickLen });
+    }
+
+    // Pass 1: erase base dots under affected positions so no ghost dots remain
+    for (const d of affected) {
+      ctx.clearRect(d.gx - 3, d.gy - 3, 6, 6);
+    }
+
+    // Pass 2: draw deflected dots and vector ticks
+    ctx.lineWidth = 1.1;
+    for (const d of affected) {
+      if (d.tickLen > 1.2) {
+        const ct = Math.cos(d.tickAngle), st = Math.sin(d.tickAngle);
+        ctx.strokeStyle = d.color;
+        ctx.beginPath();
+        ctx.moveTo(d.px - ct * d.tickLen * 0.4, d.py - st * d.tickLen * 0.4);
+        ctx.lineTo(d.px + ct * d.tickLen * 0.6, d.py + st * d.tickLen * 0.6);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = d.color;
+        ctx.beginPath();
+        ctx.arc(d.px, d.py, d.rad, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
   }
 
-  let rafId = null;
+  let rafId = 0;
   function animate(now) {
+    rafId = 0;
     draw(now);
-    if (ripples.length > 0 || mx > -999) rafId = requestAnimationFrame(animate);
-    else rafId = null;
+    if (ripples.length > 0) rafId = requestAnimationFrame(animate);
   }
-  function kick() { if (!rafId) rafId = requestAnimationFrame(animate); }
+  function scheduleFrame() {
+    if (!rafId) rafId = requestAnimationFrame(animate);
+  }
 
   window.addEventListener('pointermove', e => {
     mx = e.clientX; my = e.clientY;
-    kick();
+    scheduleFrame();
   }, { passive: true });
   window.addEventListener('pointerleave', () => {
     mx = -9999; my = -9999;
-    draw(performance.now());
+    scheduleFrame();
   });
   document.addEventListener('click', e => {
     if (e.target.closest('.pane, header, dialog, a, button')) return;
     ripples.push({ x: e.clientX, y: e.clientY, t0: performance.now() });
-    kick();
+    scheduleFrame();
   });
-  new MutationObserver(() => draw(performance.now())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  window.addEventListener('resize', resize);
+  new MutationObserver(() => {
+    refreshColors();
+    rebuildBase();
+    scheduleFrame();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  window.addEventListener('resize', resize, { passive: true });
   resize();
 })();
 
@@ -763,18 +903,24 @@ function wireCubeTrigger(trigger) {
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
 
+  let initialized = false;
+
   openCubeDrawerFn = () => {
+    if (!initialized) {
+      initialized = true;
+      scrambleCube(4);
+    } else {
+      draw();
+    }
     drawer.classList.add('open');
     drawer.setAttribute('aria-hidden', 'false');
-    draw();
   };
 
-  scrambleBtn.addEventListener('click', () => scrambleCube(14));
-  resetBtn.addEventListener('click', () => { resetSolved(); wasScrambled = false; statusEl.textContent = ''; draw(); });
+  scrambleBtn.addEventListener('click', () => { initialized = true; scrambleCube(14); });
+  resetBtn.addEventListener('click', () => { initialized = true; resetSolved(); wasScrambled = false; statusEl.textContent = ''; draw(); });
   hideBtn.addEventListener('click', () => { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); });
 
-  scrambleCube(4);
-  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(() => { if (initialized) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();
 
 loadAllContent();
